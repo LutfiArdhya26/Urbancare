@@ -6,25 +6,20 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
-        Schema::create('unit_penanganans', function (Blueprint $table) {
-            $table->id();
-            $table->string('nama_unit');
-            $table->string('kontak');
+        Schema::create('inventaris_material', function (Blueprint $table) {
+            $table->id('id_material');
+            $table->string('nama_material', 100)->unique();
+            $table->string('satuan', 20);
+            $table->unsignedInteger('stok')->default(0);
             $table->text('keterangan')->nullable();
             $table->timestamps();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
-        Schema::dropIfExists('unit_penanganans');
+        Schema::dropIfExists('inventaris_material');
     }
 };

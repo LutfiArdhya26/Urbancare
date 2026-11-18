@@ -3,54 +3,78 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\UnitPenangananRequest;
+use App\Models\KategoriMasalah;
 use App\Models\UnitPenanganan;
 use Illuminate\Http\Request;
 
 class UnitPenangananController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $units = UnitPenanganan::latest()->paginate(10);
-        return view('admin.unit-penanganan.index', compact('units'));
+        $cari = trim((string) $request->query('cari', ''));
+        $idKategori = trim((string) $request->query('kategori', ''));
+
+        $daftarUnit = UnitPenanganan::query()
+            ->with('kategori')
+            ->when($cari !== '', fn ($q) => $q->where('nama_unit', 'like', '%'.$cari.'%'))
+            ->when($idKategori !== '', fn ($q) => $q->where('id_kategori', $idKategori))
+            ->orderBy('nama_unit')
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('admin.unit.index', [
+            'daftarUnit' => $daftarUnit,
+            'daftarKategori' => $this->daftarKategori(),
+            'cari' => $cari,
+            'idKategori' => $idKategori,
+        ]);
     }
 
     public function create()
     {
-        return view('admin.unit-penanganan.create');
-    }
-
-    public function store(Request $request)
-    {
-        $validated = $request->validate([
-            'nama_unit' => 'required|string|max:255',
-            'kontak'    => 'required|string|max:50',
-            'keterangan'=> 'nullable|string',
+        return view('admin.unit.create', [
+            'unit' => new UnitPenanganan,
+            'daftarKategori' => $this->daftarKategori(),
         ]);
-
-        UnitPenanganan::create($validated);
-        return redirect()->route('admin.unit-penanganan.index')->with('success', 'Unit berhasil ditambahkan.');
     }
 
-    public function edit(UnitPenanganan $unitPenanganan)
+    public function store(UnitPenangananRequest $request)
     {
-        return view('admin.unit-penanganan.edit', compact('unitPenanganan'));
+        UnitPenanganan::create($request->validated());
+
+        return redirect()->route('admin.unit.index')
+            ->with('sukses', 'Unit penanganan berhasil ditambahkan.');
     }
 
-    public function update(Request $request, UnitPenanganan $unitPenanganan)
+    public function edit(UnitPenanganan $unit)
     {
-        $validated = $request->validate([
-            'nama_unit' => 'required|string|max:255',
-            'kontak'    => 'required|string|max:50',
-            'keterangan'=> 'nullable|string',
+        return view('admin.unit.edit', [
+            'unit' => $unit,
+            'daftarKategori' => $this->daftarKategori(),
         ]);
-
-        $unitPenanganan->update($validated);
-        return redirect()->route('admin.unit-penanganan.index')->with('success', 'Unit berhasil diperbarui.');
     }
 
-    public function destroy(UnitPenanganan $unitPenanganan)
+    public function update(UnitPenangananRequest $request, UnitPenanganan $unit)
     {
-        $unitPenanganan->delete();
-        return redirect()->route('admin.unit-penanganan.index')->with('success', 'Unit berhasil dihapus.');
+        $unit->update($request->validated());
+
+        return redirect()->route('admin.unit.index')
+            ->with('sukses', 'Unit penanganan berhasil diperbarui.');
+    }
+
+    public function destroy(UnitPenanganan $unit)
+    {
+        // TODO: tolak jika unit dipakai laporan (setelah PBI-04)
+
+        $unit->delete();
+
+        return redirect()->route('admin.unit.index')
+            ->with('sukses', 'Unit penanganan berhasil dihapus.');
+    }
+
+    private function daftarKategori()
+    {
+        return KategoriMasalah::orderBy('nama_kategori')->get();
     }
 }

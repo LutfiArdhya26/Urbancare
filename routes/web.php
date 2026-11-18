@@ -1,7 +1,11 @@
 <?php
 
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\FasilitasKotaController;
+use App\Http\Controllers\Admin\InventarisMaterialController;
 use App\Http\Controllers\Admin\KategoriController;
+use App\Http\Controllers\Admin\PrioritasController;
+use App\Http\Controllers\Admin\UnitPenangananController;
 use App\Http\Controllers\Admin\WilayahController;
 use App\Http\Controllers\Api\WilayahController as ApiWilayahController;
 use App\Http\Controllers\Auth\LoginController;
@@ -48,3 +52,27 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         ->except(['show']);
 });
 // === Akhir PBI-02 ===
+
+// === PBI-03: Prioritas & Fasilitas Kota (Lutfi) ===
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::resource('prioritas', PrioritasController::class)
+        ->parameters(['prioritas' => 'prioritas'])
+        ->except(['show']);
+
+    Route::resource('fasilitas', FasilitasKotaController::class)
+        ->parameters(['fasilitas' => 'fasilitas'])
+        ->except(['show']);
+});
+// === Akhir PBI-03 ===
+
+// === PBI-05: Unit Penanganan & Inventaris Material (Farhan) ===
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::resource('unit', UnitPenangananController::class)
+        ->parameters(['unit' => 'unit'])
+        ->except(['show']);
+
+    Route::resource('inventaris', InventarisMaterialController::class)
+        ->parameters(['inventaris' => 'inventaris'])
+        ->except(['show']);
+});
+// === Akhir PBI-05 ===
