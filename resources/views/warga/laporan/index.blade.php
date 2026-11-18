@@ -48,7 +48,12 @@
                     @foreach ($daftarLaporan as $laporan)
                         <tr>
                             <td class="p-3 font-mono text-xs">{{ $laporan->nomor_tiket }}</td>
-                            <td class="p-3 font-medium">{{ $laporan->judul }}</td>
+                            <td class="p-3 font-medium">
+                                {{ $laporan->judul }}
+                                @if ((int) $laporan->id_status === \App\Models\StatusLaporan::DITOLAK && $laporan->alasan_penolakan)
+                                    <p class="mt-1 text-xs font-normal text-red-600">Alasan ditolak: {{ $laporan->alasan_penolakan }}</p>
+                                @endif
+                            </td>
                             <td class="p-3">{{ $laporan->kategori?->nama_kategori ?? '-' }}</td>
                             <td class="p-3">{{ $laporan->wilayah?->nama_wilayah ?? '-' }}</td>
                             <td class="p-3">
