@@ -16,6 +16,10 @@ class DatabaseSeeder extends Seeder
             UserSeeder::class,
             WilayahSeeder::class,
             KategoriMasalahSeeder::class,
+            PrioritasSeeder::class,
+            FasilitasKotaSeeder::class,
+            UnitPenangananSeeder::class,
+            InventarisMaterialSeeder::class,
         ]);
     }
 }
