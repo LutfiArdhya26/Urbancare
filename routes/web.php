@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\KategoriController;
+use App\Http\Controllers\Admin\WilayahController;
 use App\Http\Controllers\Api\WilayahController as ApiWilayahController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
@@ -35,4 +37,14 @@ Route::get('/petugas/dashboard', [PetugasDashboardController::class, 'index'])
 // === PBI-02: Wilayah & Kategori (Rafli) ===
 Route::get('/wilayah/{kecamatan}/kelurahan', [ApiWilayahController::class, 'kelurahan'])
     ->name('wilayah.kelurahan');
+
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::resource('kategori', KategoriController::class)
+        ->parameters(['kategori' => 'kategori'])
+        ->except(['show']);
+
+    Route::resource('wilayah', WilayahController::class)
+        ->parameters(['wilayah' => 'wilayah'])
+        ->except(['show']);
+});
 // === Akhir PBI-02 ===
