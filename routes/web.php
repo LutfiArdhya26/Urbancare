@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\InventarisMaterialController;
 use App\Http\Controllers\Admin\KategoriController;
 use App\Http\Controllers\Admin\PrioritasController;
 use App\Http\Controllers\Admin\UnitPenangananController;
+use App\Http\Controllers\Admin\VerifikasiController;
 use App\Http\Controllers\Admin\WilayahController;
 use App\Http\Controllers\Api\WilayahController as ApiWilayahController;
 use App\Http\Controllers\Auth\LoginController;
@@ -85,3 +86,12 @@ Route::middleware(['auth', 'role:warga'])->prefix('warga')->name('warga.')->grou
         ->only(['index', 'create', 'store', 'edit', 'update', 'destroy']);
 });
 // === Akhir PBI-04 ===
+
+// === PBI-06: Verifikasi Laporan (Fie) ===
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('verifikasi', [VerifikasiController::class, 'index'])->name('verifikasi.index');
+    Route::get('verifikasi/{laporan}', [VerifikasiController::class, 'show'])->name('verifikasi.show');
+    Route::post('verifikasi/{laporan}/terima', [VerifikasiController::class, 'terima'])->name('verifikasi.terima');
+    Route::post('verifikasi/{laporan}/tolak', [VerifikasiController::class, 'tolak'])->name('verifikasi.tolak');
+});
+// === Akhir PBI-06 ===
