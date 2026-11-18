@@ -45,16 +45,30 @@ class BerandaTest extends TestCase
 
     public function test_tombol_belum_tersedia_berlabel_segera_lalu_menjadi_link(): void
     {
-        $this->get('/')
-            ->assertSee('Buat Laporan')
-            ->assertSee('Lacak Laporan')
-            ->assertSee('Segera')
-            ->assertDontSee('href="'.url('/laporan-uji').'"', false);
+        // Ambil satu tombol beranda yang route-nya belum terdaftar, supaya test tidak
+        // bergantung pada nama route tetap dan tidak pecah saat fitur baru selesai.
+        $tombol = [
+            ['label' => 'Buat Laporan', 'route' => 'warga.laporan.create'],
+            ['label' => 'Lacak Laporan', 'route' => 'warga.lacak'],
+        ];
 
-        Route::middleware('web')->get('/laporan-uji', fn () => 'ok')->name('warga.laporan.create');
+        $butir = collect($tombol)->first(fn ($item) => ! Route::has($item['route']));
+
+        if ($butir === null) {
+            $this->markTestSkipped('Semua route tombol beranda sudah terdaftar.');
+        }
+
+        $urlUji = '/uji-beranda/'.str_replace('.', '-', $butir['route']);
+
+        $this->get('/')
+            ->assertSee($butir['label'])
+            ->assertSee('Segera')
+            ->assertDontSee('href="'.url($urlUji).'"', false);
+
+        Route::middleware('web')->get($urlUji, fn () => 'ok')->name($butir['route']);
         Route::getRoutes()->refreshNameLookups();
 
-        $this->get('/')->assertSee('href="'.url('/laporan-uji').'"', false);
+        $this->get('/')->assertSee('href="'.url($urlUji).'"', false);
     }
 
     public function test_pesan_cadangan_jika_kategori_kosong(): void

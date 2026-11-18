@@ -12,6 +12,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Petugas\DashboardController as PetugasDashboardController;
 use App\Http\Controllers\Warga\BerandaController;
+use App\Http\Controllers\Warga\LaporanController;
 use Illuminate\Support\Facades\Route;
 
 // === PBI-01: Autentikasi & Beranda (Siti) ===
@@ -76,3 +77,11 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         ->except(['show']);
 });
 // === Akhir PBI-05 ===
+
+// === PBI-04: Laporan Warga (Fie) ===
+Route::middleware(['auth', 'role:warga'])->prefix('warga')->name('warga.')->group(function () {
+    Route::resource('laporan', LaporanController::class)
+        ->parameters(['laporan' => 'laporan'])
+        ->only(['index', 'create', 'store', 'edit', 'update', 'destroy']);
+});
+// === Akhir PBI-04 ===
