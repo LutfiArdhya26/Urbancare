@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\FasilitasKotaController;
 use App\Http\Controllers\Admin\InventarisMaterialController;
 use App\Http\Controllers\Admin\KategoriController;
+use App\Http\Controllers\Admin\PenugasanController;
 use App\Http\Controllers\Admin\PrioritasController;
 use App\Http\Controllers\Admin\UnitPenangananController;
 use App\Http\Controllers\Admin\VerifikasiController;
@@ -95,3 +96,11 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('verifikasi/{laporan}/tolak', [VerifikasiController::class, 'tolak'])->name('verifikasi.tolak');
 });
 // === Akhir PBI-06 ===
+
+// === PBI-07: Penugasan Petugas (Rafli) ===
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('penugasan', [PenugasanController::class, 'index'])->name('penugasan.index');
+    Route::get('penugasan/{laporan}', [PenugasanController::class, 'show'])->name('penugasan.show');
+    Route::post('penugasan/{laporan}', [PenugasanController::class, 'simpan'])->name('penugasan.simpan');
+});
+// === Akhir PBI-07 ===

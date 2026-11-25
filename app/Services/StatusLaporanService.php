@@ -7,6 +7,7 @@ use App\Models\Laporan;
 use App\Models\StatusLaporan;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use InvalidArgumentException;
 
 /**
  * Satu-satunya tempat perubahan status laporan.
@@ -52,6 +53,48 @@ class StatusLaporanService
             $alasan,
             ['alasan_penolakan' => $alasan],
         );
+    }
+
+    public function tugaskan(Laporan $laporan, User $admin, User $petugas): Laporan
+    {
+        if (! $petugas->isPetugas()) {
+            throw new InvalidArgumentException('Pengguna yang dipilih bukan petugas.');
+        }
+
+        $statusSekarang = (int) $laporan->id_status;
+
+        if ($statusSekarang === StatusLaporan::DIVERIFIKASI) {
+            return $this->ubahStatus(
+                $laporan,
+                StatusLaporan::DITUGASKAN,
+                $admin,
+                "Ditugaskan kepada {$petugas->name}",
+                ['id_petugas' => $petugas->id_user],
+            );
+        }
+
+        if ($statusSekarang === StatusLaporan::DITUGASKAN) {
+            if ((int) $laporan->id_petugas === (int) $petugas->id_user) {
+                return $laporan;
+            }
+
+            DB::transaction(function () use ($laporan, $admin, $petugas) {
+                $laporan->id_petugas = $petugas->id_user;
+                $laporan->save();
+
+                $this->catatRiwayat(
+                    $laporan,
+                    $admin,
+                    StatusLaporan::DITUGASKAN,
+                    "Petugas diganti menjadi {$petugas->name}",
+                );
+                $this->kirimNotifikasi($laporan, StatusLaporan::DITUGASKAN);
+            });
+
+            return $laporan->refresh();
+        }
+
+        throw TransisiStatusTidakValid::dari($statusSekarang, StatusLaporan::DITUGASKAN);
     }
 
     protected function ubahStatus(Laporan $laporan, int $ke, User $oleh, ?string $catatan = null, array $data = []): Laporan
