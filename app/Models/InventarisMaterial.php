@@ -25,4 +25,13 @@ class InventarisMaterial extends Model
     {
         return $this->stok <= self::BATAS_STOK_MENIPIS;
     }
+
+    public function statusStok(): string
+    {
+        if ($this->stok <= 0) {
+            return 'habis';
+        }
+
+        return $this->stok <= self::BATAS_STOK_MENIPIS ? 'menipis' : 'tersedia';
+    }
 }
