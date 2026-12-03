@@ -7,6 +7,7 @@ use App\Models\KategoriMasalah;
 use App\Models\UnitPenanganan;
 use Database\Seeders\InventarisMaterialSeeder;
 use Database\Seeders\KategoriMasalahSeeder;
+use Database\Seeders\MaterialSeeder;
 use Database\Seeders\UnitPenangananSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -21,7 +22,7 @@ class UnitInventarisDataTest extends TestCase
         $this->seed(UnitPenangananSeeder::class);
         $this->seed(UnitPenangananSeeder::class);
 
-        $this->assertSame(6, UnitPenanganan::count());
+        $this->assertSame(12, UnitPenanganan::count());
 
         $harapan = [
             'Dinas Pekerjaan Umum dan Penataan Ruang (PUPR)' => 'Jalan Rusak',
@@ -50,6 +51,15 @@ class UnitInventarisDataTest extends TestCase
         $this->assertTrue(InventarisMaterial::where('nama_material', 'Lampu LED PJU 90W')->first()->stokMenipis());
         $this->assertTrue(InventarisMaterial::where('nama_material', 'Bibit Tanaman Hias')->first()->stokMenipis());
         $this->assertFalse(InventarisMaterial::where('nama_material', 'Aspal Hotmix')->first()->stokMenipis());
+    }
+
+    public function test_material_seeder_menghasilkan_dua_belas_material_dan_aman_diulang(): void
+    {
+        $this->seed(MaterialSeeder::class);
+        $this->seed(MaterialSeeder::class);
+
+        $this->assertSame(12, InventarisMaterial::count());
+        $this->assertSame(2, InventarisMaterial::where('stok', 0)->count());
     }
 
     public function test_batas_stok_menipis_adalah_lima_atau_kurang(): void
