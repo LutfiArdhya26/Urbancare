@@ -3,7 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\InventarisMaterialRequest;
+use App\Http\Requests\StoreMaterialRequest;
+use App\Http\Requests\UpdateMaterialRequest;
 use App\Models\InventarisMaterial;
 use Illuminate\Http\Request;
 
@@ -11,17 +12,31 @@ class InventarisMaterialController extends Controller
 {
     public function index(Request $request)
     {
-        $cari = trim((string) $request->query('cari', ''));
+        $cari = trim((string) $request->query('cari', $request->query('search', '')));
+        $statusStok = trim((string) $request->query('status', ''));
         $hanyaMenipis = $request->boolean('menipis');
 
         $daftarMaterial = InventarisMaterial::query()
-            ->when($cari !== '', fn ($q) => $q->where('nama_material', 'like', '%'.$cari.'%'))
-            ->when($hanyaMenipis, fn ($q) => $q->where('stok', '<=', InventarisMaterial::BATAS_STOK_MENIPIS))
+            ->when($cari !== '', function ($q) use ($cari) {
+                $q->where(function ($sub) use ($cari) {
+                    $sub->where('nama_material', 'like', '%'.$cari.'%')
+                        ->orWhere('satuan', 'like', '%'.$cari.'%');
+                });
+            })
+            ->when($statusStok !== '', function ($q) use ($statusStok) {
+                match ($statusStok) {
+                    'tersedia' => $q->where('stok', '>', InventarisMaterial::BATAS_STOK_MENIPIS),
+                    'menipis' => $q->whereBetween('stok', [1, InventarisMaterial::BATAS_STOK_MENIPIS]),
+                    'habis' => $q->where('stok', 0),
+                    default => null,
+                };
+            })
+            ->when($statusStok === '' && $hanyaMenipis, fn ($q) => $q->where('stok', '<=', InventarisMaterial::BATAS_STOK_MENIPIS))
             ->orderBy('nama_material')
             ->paginate(10)
             ->withQueryString();
 
-        return view('admin.inventaris.index', compact('daftarMaterial', 'cari', 'hanyaMenipis'));
+        return view('admin.inventaris.index', compact('daftarMaterial', 'cari', 'hanyaMenipis', 'statusStok'));
     }
 
     public function create()
@@ -29,7 +44,7 @@ class InventarisMaterialController extends Controller
         return view('admin.inventaris.create', ['inventaris' => new InventarisMaterial(['stok' => 0])]);
     }
 
-    public function store(InventarisMaterialRequest $request)
+    public function store(StoreMaterialRequest $request)
     {
         InventarisMaterial::create($request->validated());
 
@@ -42,7 +57,7 @@ class InventarisMaterialController extends Controller
         return view('admin.inventaris.edit', compact('inventaris'));
     }
 
-    public function update(InventarisMaterialRequest $request, InventarisMaterial $inventaris)
+    public function update(UpdateMaterialRequest $request, InventarisMaterial $inventaris)
     {
         $inventaris->update($request->validated());
 
