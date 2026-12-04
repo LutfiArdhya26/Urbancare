@@ -3,7 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\UnitPenangananRequest;
+use App\Http\Requests\StoreUnitPenangananRequest;
+use App\Http\Requests\UpdateUnitPenangananRequest;
 use App\Models\KategoriMasalah;
 use App\Models\UnitPenanganan;
 use Illuminate\Http\Request;
@@ -12,13 +13,19 @@ class UnitPenangananController extends Controller
 {
     public function index(Request $request)
     {
-        $cari = trim((string) $request->query('cari', ''));
+        $cari = trim((string) ($request->filled('cari') ? $request->query('cari') : $request->query('search', '')));
         $idKategori = trim((string) $request->query('kategori', ''));
 
         $daftarUnit = UnitPenanganan::query()
             ->with('kategori')
-            ->when($cari !== '', fn ($q) => $q->where('nama_unit', 'like', '%'.$cari.'%'))
-            ->when($idKategori !== '', fn ($q) => $q->where('id_kategori', $idKategori))
+            ->when($cari !== '', function ($query) use ($cari) {
+                $kataKunci = '%'.$cari.'%';
+                $query->where(function ($subQuery) use ($kataKunci) {
+                    $subQuery->where('nama_unit', 'like', $kataKunci)
+                        ->orWhere('kontak', 'like', $kataKunci);
+                });
+            })
+            ->when($idKategori !== '', fn ($query) => $query->where('id_kategori', $idKategori))
             ->orderBy('nama_unit')
             ->paginate(10)
             ->withQueryString();
@@ -39,7 +46,7 @@ class UnitPenangananController extends Controller
         ]);
     }
 
-    public function store(UnitPenangananRequest $request)
+    public function store(StoreUnitPenangananRequest $request)
     {
         UnitPenanganan::create($request->validated());
 
@@ -55,7 +62,7 @@ class UnitPenangananController extends Controller
         ]);
     }
 
-    public function update(UnitPenangananRequest $request, UnitPenanganan $unit)
+    public function update(UpdateUnitPenangananRequest $request, UnitPenanganan $unit)
     {
         $unit->update($request->validated());
 
@@ -65,7 +72,10 @@ class UnitPenangananController extends Controller
 
     public function destroy(UnitPenanganan $unit)
     {
-        // TODO: tolak jika unit dipakai laporan (setelah PBI-04)
+        if ($unit->laporan()->exists()) {
+            return redirect()->route('admin.unit.index')
+                ->with('gagal', 'Unit penanganan tidak dapat dihapus karena masih terkait dengan laporan.');
+        }
 
         $unit->delete();
 

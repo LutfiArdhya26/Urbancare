@@ -20,7 +20,7 @@ class DatabaseSeeder extends Seeder
             PrioritasSeeder::class,
             FasilitasKotaSeeder::class,
             UnitPenangananSeeder::class,
-            InventarisMaterialSeeder::class,
+            MaterialSeeder::class,
             LaporanContohSeeder::class,
         ]);
     }

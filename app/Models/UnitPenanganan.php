@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class UnitPenanganan extends Model
 {
@@ -22,5 +23,10 @@ class UnitPenanganan extends Model
     public function kategori(): BelongsTo
     {
         return $this->belongsTo(KategoriMasalah::class, 'id_kategori', 'id_kategori');
+    }
+
+    public function laporan(): HasMany
+    {
+        return $this->hasMany(Laporan::class, 'id_unit', 'id_unit');
     }
 }

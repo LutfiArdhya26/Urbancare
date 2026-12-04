@@ -34,20 +34,23 @@
         </aside>
 
         <main class="min-w-0 flex-1 p-6">
-            @if (session('sukses'))
-                <div class="mb-4 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">{{ session('sukses') }}</div>
-            @endif
-            @if (session('gagal'))
-                <div class="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ session('gagal') }}</div>
-            @endif
-            @if ($errors->any())
-                <div class="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
-                    <ul class="list-inside list-disc">
-                        @foreach ($errors->all() as $pesan)
-                            <li>{{ $pesan }}</li>
-                        @endforeach
-                    </ul>
-                </div>
+            @hasSection('hide_layout_alerts')
+            @else
+                @if (session('sukses'))
+                    <div class="mb-4 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">{{ session('sukses') }}</div>
+                @endif
+                @if (session('gagal'))
+                    <div class="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ session('gagal') }}</div>
+                @endif
+                @if ($errors->any())
+                    <div class="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+                        <ul class="list-inside list-disc">
+                            @foreach ($errors->all() as $pesan)
+                                <li>{{ $pesan }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
             @endif
 
             @yield('content')
