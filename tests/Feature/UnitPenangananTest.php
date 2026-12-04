@@ -54,6 +54,17 @@ class UnitPenangananTest extends TestCase
             ->assertSee('Dinas PUPR — Bidang Drainase')
             ->assertSee('Satgas Pengendalian Banjir dan Drainase')
             ->assertDontSee('Dinas Perhubungan');
+
+        // Kombinasi pencarian kontak + filter kategori tetap akurat.
+        $this->actingAs($admin)
+            ->get(route('admin.unit.index', [
+                'cari' => '022-7207315',
+                'kategori' => $kategoriDrainase->id_kategori,
+            ]))
+            ->assertOk()
+            ->assertSee('Satgas Pengendalian Banjir dan Drainase')
+            ->assertDontSee('Dinas PUPR — Bidang Drainase')
+            ->assertDontSee('Dinas Perhubungan');
     }
 
     public function test_admin_dapat_menambah_unit_penanganan(): void
@@ -88,6 +99,7 @@ class UnitPenangananTest extends TestCase
         $admin = $this->admin();
         $kategoriLama = KategoriMasalah::factory()->create();
         $kategoriBaru = KategoriMasalah::factory()->create();
+        UnitPenanganan::factory()->create(['nama_unit' => 'Unit Pembanding']);
         $unit = UnitPenanganan::factory()->create([
             'nama_unit' => 'Unit Awal',
             'id_kategori' => $kategoriLama->id_kategori,

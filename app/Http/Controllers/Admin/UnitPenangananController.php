@@ -13,18 +13,19 @@ class UnitPenangananController extends Controller
 {
     public function index(Request $request)
     {
-        $cari = trim((string) $request->query('cari', $request->query('search', '')));
+        $cari = trim((string) ($request->filled('cari') ? $request->query('cari') : $request->query('search', '')));
         $idKategori = trim((string) $request->query('kategori', ''));
 
         $daftarUnit = UnitPenanganan::query()
             ->with('kategori')
-            ->when($cari !== '', function ($q) use ($cari) {
-                $q->where(function ($sub) use ($cari) {
-                    $sub->where('nama_unit', 'like', '%'.$cari.'%')
-                        ->orWhere('kontak', 'like', '%'.$cari.'%');
+            ->when($cari !== '', function ($query) use ($cari) {
+                $kataKunci = '%'.$cari.'%';
+                $query->where(function ($subQuery) use ($kataKunci) {
+                    $subQuery->where('nama_unit', 'like', $kataKunci)
+                        ->orWhere('kontak', 'like', $kataKunci);
                 });
             })
-            ->when($idKategori !== '', fn ($q) => $q->where('id_kategori', $idKategori))
+            ->when($idKategori !== '', fn ($query) => $query->where('id_kategori', $idKategori))
             ->orderBy('nama_unit')
             ->paginate(10)
             ->withQueryString();

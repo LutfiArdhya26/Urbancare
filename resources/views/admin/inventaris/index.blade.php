@@ -19,8 +19,6 @@
         </a>
     </div>
 
-    @php($statusAktif = $statusStok ?? '')
-
     <form method="GET" action="{{ route('admin.inventaris.index') }}" class="mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-gray-200 bg-white p-3.5 shadow-xs">
         <div class="relative w-full sm:max-w-xs">
             <svg class="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
@@ -34,13 +32,13 @@
         <select name="status" aria-label="Filter status stok"
                 class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-brand-600 focus:outline-none">
             <option value="">— Semua status stok —</option>
-            <option value="tersedia" @selected($statusAktif === 'tersedia')>Tersedia (&gt; {{ \App\Models\InventarisMaterial::BATAS_STOK_MENIPIS }})</option>
-            <option value="menipis" @selected($statusAktif === 'menipis')>Menipis (1–{{ \App\Models\InventarisMaterial::BATAS_STOK_MENIPIS }})</option>
-            <option value="habis" @selected($statusAktif === 'habis')>Habis (0)</option>
+            <option value="tersedia" @selected($statusStok === 'tersedia')>Tersedia (&gt; {{ \App\Models\InventarisMaterial::BATAS_STOK_MENIPIS }})</option>
+            <option value="menipis" @selected($statusStok === 'menipis')>Menipis (1–{{ \App\Models\InventarisMaterial::BATAS_STOK_MENIPIS }})</option>
+            <option value="habis" @selected($statusStok === 'habis')>Habis (0)</option>
         </select>
 
         <button type="submit" class="cursor-pointer rounded-lg bg-gray-800 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-900">Cari</button>
-        @if ($cari !== '' || $statusAktif !== '' || ($hanyaMenipis ?? false))
+        @if ($cari !== '' || $statusStok !== '' || $hanyaMenipis)
             <a href="{{ route('admin.inventaris.index') }}" class="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100">Reset</a>
         @endif
     </form>
@@ -104,7 +102,7 @@
                 @empty
                     <tr>
                         <td colspan="7" class="p-8 text-center text-gray-500">
-                            @if ($cari !== '' || $statusAktif !== '' || ($hanyaMenipis ?? false))
+                            @if ($cari !== '' || $statusStok !== '' || $hanyaMenipis)
                                 Tidak ada material yang cocok dengan filter pencarian Anda.
                             @else
                                 Belum ada material inventaris.

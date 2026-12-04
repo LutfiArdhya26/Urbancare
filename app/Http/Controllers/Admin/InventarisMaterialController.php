@@ -12,31 +12,45 @@ class InventarisMaterialController extends Controller
 {
     public function index(Request $request)
     {
-        $cari = trim((string) $request->query('cari', $request->query('search', '')));
-        $statusStok = trim((string) $request->query('status', ''));
+        $cari = trim((string) ($request->filled('cari') ? $request->query('cari') : $request->query('search', '')));
+        $statusInput = strtolower(trim((string) $request->query('status', '')));
+        $statusStok = in_array($statusInput, ['tersedia', 'menipis', 'habis'], true) ? $statusInput : '';
         $hanyaMenipis = $request->boolean('menipis');
 
         $daftarMaterial = InventarisMaterial::query()
-            ->when($cari !== '', function ($q) use ($cari) {
-                $q->where(function ($sub) use ($cari) {
-                    $sub->where('nama_material', 'like', '%'.$cari.'%')
-                        ->orWhere('satuan', 'like', '%'.$cari.'%');
+            ->when($cari !== '', function ($query) use ($cari) {
+                $kataKunci = '%'.$cari.'%';
+                $query->where(function ($subQuery) use ($kataKunci) {
+                    $subQuery->where('nama_material', 'like', $kataKunci)
+                        ->orWhere('satuan', 'like', $kataKunci);
                 });
             })
-            ->when($statusStok !== '', function ($q) use ($statusStok) {
+            ->when($statusStok !== '', function ($query) use ($statusStok) {
                 match ($statusStok) {
-                    'tersedia' => $q->where('stok', '>', InventarisMaterial::BATAS_STOK_MENIPIS),
-                    'menipis' => $q->whereBetween('stok', [1, InventarisMaterial::BATAS_STOK_MENIPIS]),
-                    'habis' => $q->where('stok', 0),
-                    default => null,
+                    'tersedia' => $query->where('stok', '>', InventarisMaterial::BATAS_STOK_MENIPIS),
+                    'menipis' => $query->whereBetween('stok', [1, InventarisMaterial::BATAS_STOK_MENIPIS]),
+                    'habis' => $query->where('stok', 0),
                 };
             })
-            ->when($statusStok === '' && $hanyaMenipis, fn ($q) => $q->where('stok', '<=', InventarisMaterial::BATAS_STOK_MENIPIS))
+            ->when($statusStok === '' && $hanyaMenipis, fn ($query) => $query->where('stok', '<=', InventarisMaterial::BATAS_STOK_MENIPIS))
             ->orderBy('nama_material')
             ->paginate(10)
             ->withQueryString();
 
-        return view('admin.inventaris.index', compact('daftarMaterial', 'cari', 'hanyaMenipis', 'statusStok'));
+        $ringkasanStok = [
+            'total' => InventarisMaterial::count(),
+            'tersedia' => InventarisMaterial::where('stok', '>', InventarisMaterial::BATAS_STOK_MENIPIS)->count(),
+            'menipis' => InventarisMaterial::whereBetween('stok', [1, InventarisMaterial::BATAS_STOK_MENIPIS])->count(),
+            'habis' => InventarisMaterial::where('stok', 0)->count(),
+        ];
+
+        return view('admin.inventaris.index', [
+            'daftarMaterial' => $daftarMaterial,
+            'cari' => $cari,
+            'statusStok' => $statusStok,
+            'hanyaMenipis' => $hanyaMenipis,
+            'ringkasanStok' => $ringkasanStok,
+        ]);
     }
 
     public function create()

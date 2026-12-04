@@ -28,14 +28,17 @@ class KelolaInventarisMaterialTest extends TestCase
 
     public function test_admin_bisa_melihat_daftar_dan_mencari(): void
     {
-        InventarisMaterial::factory()->create(['nama_material' => 'Besi Beton']);
-        InventarisMaterial::factory()->create(['nama_material' => 'Cat Marka']);
+        InventarisMaterial::factory()->create(['nama_material' => 'Besi Beton', 'satuan' => 'batang']);
+        InventarisMaterial::factory()->create(['nama_material' => 'Cat Marka', 'satuan' => 'pail']);
 
         $this->actingAs($this->admin())->get(route('admin.inventaris.index'))
             ->assertOk()->assertSee('Besi Beton')->assertSee('Cat Marka');
 
         $this->actingAs($this->admin())->get(route('admin.inventaris.index', ['cari' => 'Marka']))
             ->assertOk()->assertSee('Cat Marka')->assertDontSee('Besi Beton');
+
+        $this->actingAs($this->admin())->get(route('admin.inventaris.index', ['cari' => 'batang']))
+            ->assertOk()->assertSee('Besi Beton')->assertDontSee('Cat Marka');
     }
 
     public function test_keterangan_dipotong_80_karakter_di_daftar(): void
@@ -71,14 +74,24 @@ class KelolaInventarisMaterialTest extends TestCase
 
     public function test_filter_stok_menipis_bekerja(): void
     {
+        InventarisMaterial::factory()->create(['nama_material' => 'Stok Habis', 'stok' => 0]);
         InventarisMaterial::factory()->create(['nama_material' => 'Hampir Habis', 'stok' => 5]);
         InventarisMaterial::factory()->create(['nama_material' => 'Masih Banyak', 'stok' => 6]);
 
         $this->actingAs($this->admin())->get(route('admin.inventaris.index', ['menipis' => 1]))
-            ->assertOk()->assertSee('Hampir Habis')->assertDontSee('Masih Banyak');
+            ->assertOk()->assertSee('Hampir Habis')->assertSee('Stok Habis')->assertDontSee('Masih Banyak');
+
+        $this->actingAs($this->admin())->get(route('admin.inventaris.index', ['status' => 'tersedia']))
+            ->assertOk()->assertViewHas('statusStok', 'tersedia')->assertSee('Masih Banyak')->assertDontSee('Hampir Habis')->assertDontSee('Stok Habis');
+
+        $this->actingAs($this->admin())->get(route('admin.inventaris.index', ['status' => 'menipis']))
+            ->assertOk()->assertViewHas('statusStok', 'menipis')->assertSee('Hampir Habis')->assertDontSee('Masih Banyak')->assertDontSee('Stok Habis');
+
+        $this->actingAs($this->admin())->get(route('admin.inventaris.index', ['status' => 'habis']))
+            ->assertOk()->assertViewHas('statusStok', 'habis')->assertSee('Stok Habis')->assertDontSee('Hampir Habis')->assertDontSee('Masih Banyak');
 
         $this->actingAs($this->admin())->get(route('admin.inventaris.index'))
-            ->assertOk()->assertSee('Hampir Habis')->assertSee('Masih Banyak');
+            ->assertOk()->assertSee('Hampir Habis')->assertSee('Masih Banyak')->assertSee('Stok Habis');
     }
 
     public function test_admin_bisa_membuka_form_tambah_dan_ubah(): void
@@ -116,12 +129,17 @@ class KelolaInventarisMaterialTest extends TestCase
 
     public function test_admin_bisa_mengubah_material_dengan_nama_sendiri(): void
     {
+        $materialLain = InventarisMaterial::factory()->create(['nama_material' => 'Material Lain', 'stok' => 8]);
         $material = InventarisMaterial::factory()->create(['nama_material' => 'Nama Lama', 'stok' => 10]);
 
         $this->actingAs($this->admin())
             ->put(route('admin.inventaris.update', $material), $this->dataValid(['nama_material' => 'Nama Lama', 'stok' => 3]))
             ->assertRedirect(route('admin.inventaris.index'))
             ->assertSessionHasNoErrors();
+
+        $this->actingAs($this->admin())
+            ->put(route('admin.inventaris.update', $material), $this->dataValid(['nama_material' => $materialLain->nama_material, 'stok' => 3]))
+            ->assertSessionHasErrors(['nama_material' => 'Nama material sudah digunakan.']);
 
         $this->actingAs($this->admin())
             ->put(route('admin.inventaris.update', $material), $this->dataValid(['nama_material' => 'Nama Baru', 'stok' => 40]))

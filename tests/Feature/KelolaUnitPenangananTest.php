@@ -19,13 +19,16 @@ class KelolaUnitPenangananTest extends TestCase
 
     public function test_admin_bisa_melihat_daftar_dan_mencari(): void
     {
-        UnitPenanganan::factory()->create(['nama_unit' => 'Dinas Alpha']);
-        UnitPenanganan::factory()->create(['nama_unit' => 'Dinas Beta']);
+        UnitPenanganan::factory()->create(['nama_unit' => 'Dinas Alpha', 'kontak' => '022-1110001']);
+        UnitPenanganan::factory()->create(['nama_unit' => 'Dinas Beta', 'kontak' => '022-2220002']);
 
         $this->actingAs($this->admin())->get(route('admin.unit.index'))
             ->assertOk()->assertSee('Dinas Alpha')->assertSee('Dinas Beta');
 
         $this->actingAs($this->admin())->get(route('admin.unit.index', ['cari' => 'Beta']))
+            ->assertOk()->assertSee('Dinas Beta')->assertDontSee('Dinas Alpha');
+
+        $this->actingAs($this->admin())->get(route('admin.unit.index', ['cari' => '022-2220002']))
             ->assertOk()->assertSee('Dinas Beta')->assertDontSee('Dinas Alpha');
     }
 
@@ -120,12 +123,17 @@ class KelolaUnitPenangananTest extends TestCase
 
     public function test_admin_bisa_mengubah_unit_dengan_nama_sendiri(): void
     {
+        $unitLain = UnitPenanganan::factory()->create(['nama_unit' => 'Unit Lain']);
         $unit = UnitPenanganan::factory()->create(['nama_unit' => 'Nama Lama']);
 
         $this->actingAs($this->admin())
             ->put(route('admin.unit.update', $unit), ['nama_unit' => 'Nama Lama', 'keterangan' => 'Baru'])
             ->assertRedirect(route('admin.unit.index'))
             ->assertSessionHasNoErrors();
+
+        $this->actingAs($this->admin())
+            ->put(route('admin.unit.update', $unit), ['nama_unit' => $unitLain->nama_unit])
+            ->assertSessionHasErrors(['nama_unit' => 'Nama unit sudah digunakan.']);
 
         $this->actingAs($this->admin())
             ->put(route('admin.unit.update', $unit), ['nama_unit' => 'Nama Baru', 'id_kategori' => null])

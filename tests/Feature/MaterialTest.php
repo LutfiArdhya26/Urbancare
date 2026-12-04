@@ -25,6 +25,13 @@ class MaterialTest extends TestCase
         // Paginasi: 12 material terbagi menjadi 10 di halaman 1 dan 2 di halaman 2.
         $halamanSatu = $this->actingAs($admin)->get(route('admin.inventaris.index'));
         $halamanSatu->assertOk()
+            ->assertViewHas('statusStok', '')
+            ->assertViewHas('ringkasanStok', [
+                'total' => 12,
+                'tersedia' => 6,
+                'menipis' => 4,
+                'habis' => 2,
+            ])
             ->assertSeeText('Tersedia')
             ->assertSeeText('Menipis')
             ->assertSeeText('Habis');
@@ -41,10 +48,19 @@ class MaterialTest extends TestCase
             ->assertSee('Aspal Hotmix')
             ->assertDontSee('Semen');
 
+        $this->actingAs($admin)
+            ->get(route('admin.inventaris.index', ['cari' => 'batang']))
+            ->assertOk()
+            ->assertSee('Besi Beton Ulir 12mm')
+            ->assertDontSee('Aspal Hotmix')
+            ->assertDontSee('Semen');
+
         // Filter status stok: Tersedia (> 5), Menipis (1-5), dan Habis (0).
         $this->actingAs($admin)
             ->get(route('admin.inventaris.index', ['status' => 'tersedia']))
             ->assertOk()
+            ->assertViewHas('statusStok', 'tersedia')
+            ->assertSee('value="tersedia" selected', false)
             ->assertSee('Aspal Hotmix')
             ->assertDontSee('Lampu LED PJU 90W')
             ->assertDontSee('Cat Marka Jalan Thermoplastic');
@@ -52,6 +68,8 @@ class MaterialTest extends TestCase
         $this->actingAs($admin)
             ->get(route('admin.inventaris.index', ['status' => 'menipis']))
             ->assertOk()
+            ->assertViewHas('statusStok', 'menipis')
+            ->assertSee('value="menipis" selected', false)
             ->assertSee('Lampu LED PJU 90W')
             ->assertDontSee('Aspal Hotmix')
             ->assertDontSee('Cat Marka Jalan Thermoplastic');
@@ -59,9 +77,19 @@ class MaterialTest extends TestCase
         $this->actingAs($admin)
             ->get(route('admin.inventaris.index', ['status' => 'habis']))
             ->assertOk()
+            ->assertViewHas('statusStok', 'habis')
+            ->assertSee('value="habis" selected', false)
             ->assertSee('Cat Marka Jalan Thermoplastic')
             ->assertDontSee('Aspal Hotmix')
             ->assertDontSee('Lampu LED PJU 90W');
+
+        // Kombinasi pencarian satuan + filter status stok tetap akurat.
+        $this->actingAs($admin)
+            ->get(route('admin.inventaris.index', ['cari' => 'buah', 'status' => 'menipis']))
+            ->assertOk()
+            ->assertSee('Bibit Tanaman Hias')
+            ->assertSee('Kanstin Beton Trotoar')
+            ->assertDontSee('Paving Block Segi Enam');
     }
 
     public function test_admin_dapat_menambah_material_baru(): void
@@ -93,6 +121,7 @@ class MaterialTest extends TestCase
     public function test_admin_dapat_mengubah_material(): void
     {
         $admin = $this->admin();
+        InventarisMaterial::factory()->create(['nama_material' => 'Material Pembanding']);
         $material = InventarisMaterial::factory()->create([
             'nama_material' => 'Cat Marka Lama',
             'satuan' => 'kg',
