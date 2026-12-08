@@ -21,4 +21,12 @@ class LampiranFactory extends Factory
             'file_path' => 'laporan/contoh.jpg',
         ];
     }
+
+    public function buktiPenanganan(): static
+    {
+        return $this->state(fn () => [
+            'jenis' => Lampiran::JENIS_BUKTI,
+            'file_path' => 'penanganan/contoh.jpg',
+        ]);
+    }
 }

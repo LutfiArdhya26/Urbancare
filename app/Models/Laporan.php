@@ -98,6 +98,16 @@ class Laporan extends Model
         return $this->lampiran()->where('jenis', Lampiran::JENIS_KERUSAKAN);
     }
 
+    public function fotoBukti(): HasMany
+    {
+        return $this->lampiran()->where('jenis', Lampiran::JENIS_BUKTI);
+    }
+
+    public function progresPenanganan(): HasMany
+    {
+        return $this->hasMany(ProgresPenanganan::class, 'id_laporan', 'id_laporan');
+    }
+
     public function bisaDiubahWarga(): bool
     {
         return (int) $this->id_status === StatusLaporan::MENUNGGU_VERIFIKASI;

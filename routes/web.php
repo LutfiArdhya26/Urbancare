@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\WilayahController as ApiWilayahController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Petugas\DashboardController as PetugasDashboardController;
+use App\Http\Controllers\Petugas\TugasController;
 use App\Http\Controllers\Warga\BerandaController;
 use App\Http\Controllers\Warga\LaporanController;
 use Illuminate\Support\Facades\Route;
@@ -104,3 +105,11 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('penugasan/{laporan}', [PenugasanController::class, 'simpan'])->name('penugasan.simpan');
 });
 // === Akhir PBI-07 ===
+
+// === PBI-09: Pembaruan Progres & Hasil Penanganan (Lutfi) ===
+Route::middleware(['auth', 'role:petugas'])->prefix('petugas')->name('petugas.')->group(function () {
+    Route::get('tugas/{laporan}', [TugasController::class, 'show'])->name('tugas.show');
+    Route::post('tugas/{laporan}/progres', [TugasController::class, 'simpanProgres'])->name('tugas.progres');
+    Route::post('tugas/{laporan}/selesai', [TugasController::class, 'selesaikan'])->name('tugas.selesai');
+});
+// === Akhir PBI-09 ===

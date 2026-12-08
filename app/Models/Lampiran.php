@@ -22,7 +22,7 @@ class Lampiran extends Model
 
     public $timestamps = false;
 
-    protected $fillable = ['id_laporan', 'jenis', 'file_path', 'uploaded_at'];
+    protected $fillable = ['id_laporan', 'id_progres', 'jenis', 'file_path', 'uploaded_at'];
 
     protected function casts(): array
     {
@@ -32,6 +32,11 @@ class Lampiran extends Model
     public function laporan(): BelongsTo
     {
         return $this->belongsTo(Laporan::class, 'id_laporan', 'id_laporan');
+    }
+
+    public function progres(): BelongsTo
+    {
+        return $this->belongsTo(ProgresPenanganan::class, 'id_progres', 'id_progres');
     }
 
     protected function url(): Attribute

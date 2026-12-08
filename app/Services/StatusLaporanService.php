@@ -97,6 +97,41 @@ class StatusLaporanService
         throw TransisiStatusTidakValid::dari($statusSekarang, StatusLaporan::DITUGASKAN);
     }
 
+    public function mulaiProses(Laporan $laporan, User $petugas, ?string $catatan = null): Laporan
+    {
+        $this->pastikanPetugasTugas($laporan, $petugas);
+
+        return $this->ubahStatus(
+            $laporan,
+            StatusLaporan::DIPROSES,
+            $petugas,
+            $catatan ?: 'Penanganan dimulai oleh petugas',
+        );
+    }
+
+    public function selesaikan(Laporan $laporan, User $petugas, ?string $catatan = null): Laporan
+    {
+        $this->pastikanPetugasTugas($laporan, $petugas);
+
+        return $this->ubahStatus(
+            $laporan,
+            StatusLaporan::SELESAI,
+            $petugas,
+            $catatan ?: 'Penanganan selesai oleh petugas',
+        );
+    }
+
+    private function pastikanPetugasTugas(Laporan $laporan, User $petugas): void
+    {
+        if (! $petugas->isPetugas()) {
+            throw new InvalidArgumentException('Pengguna yang dipilih bukan petugas.');
+        }
+
+        if ((int) $laporan->id_petugas !== (int) $petugas->id_user) {
+            throw new InvalidArgumentException('Laporan ini bukan tugas petugas yang bersangkutan.');
+        }
+    }
+
     protected function ubahStatus(Laporan $laporan, int $ke, User $oleh, ?string $catatan = null, array $data = []): Laporan
     {
         $dari = (int) $laporan->id_status;
