@@ -22,6 +22,7 @@ class LaporanController extends Controller
     {
         $daftarStatus = StatusLaporan::orderBy('id_status')->get();
         $status = trim((string) $request->query('status', ''));
+        $cari = trim((string) $request->query('cari', ''));
 
         if ($status !== '' && ! $daftarStatus->contains('id_status', (int) $status)) {
             $status = '';
@@ -30,7 +31,18 @@ class LaporanController extends Controller
         $daftarLaporan = Laporan::query()
             ->milik($request->user())
             ->with(['kategori', 'wilayah', 'status'])
+            ->withCount('progresPenanganan')
             ->when($status !== '', fn ($q) => $q->where('id_status', (int) $status))
+            ->when($cari !== '', function ($q) use ($cari) {
+                if (preg_match('/^URB-\d{4}-(\d+)$/i', $cari, $cocok)) {
+                    $q->where('id_laporan', (int) $cocok[1]);
+                } else {
+                    $q->where(function ($sub) use ($cari) {
+                        $sub->where('judul', 'like', '%'.$cari.'%')
+                            ->orWhere('alamat_lokasi', 'like', '%'.$cari.'%');
+                    });
+                }
+            })
             ->orderByDesc('created_at')
             ->orderByDesc('id_laporan')
             ->paginate(10)
@@ -40,6 +52,43 @@ class LaporanController extends Controller
             'daftarLaporan' => $daftarLaporan,
             'daftarStatus' => $daftarStatus,
             'status' => $status,
+            'cari' => $cari,
+        ]);
+    }
+
+    public function show(Request $request, Laporan $laporan)
+    {
+        abort_unless((int) $laporan->id_pelapor === (int) $request->user()->id_user, 403);
+
+        $laporan->load([
+            'kategori',
+            'wilayah.induk',
+            'fasilitas',
+            'status',
+            'prioritas',
+            'unit',
+            'petugas',
+            'fotoKerusakan',
+            'progresPenanganan' => fn ($query) => $query
+                ->with(['petugas', 'status', 'fotoBukti'])
+                ->orderBy('created_at')
+                ->orderBy('id_progres'),
+        ]);
+
+        $tahapanStatus = StatusLaporan::query()
+            ->whereIn('id_status', [
+                StatusLaporan::MENUNGGU_VERIFIKASI,
+                StatusLaporan::DIVERIFIKASI,
+                StatusLaporan::DITUGASKAN,
+                StatusLaporan::DIPROSES,
+                StatusLaporan::SELESAI,
+            ])
+            ->orderBy('id_status')
+            ->get();
+
+        return view('warga.laporan.show', [
+            'laporan' => $laporan,
+            'tahapanStatus' => $tahapanStatus,
         ]);
     }
 
