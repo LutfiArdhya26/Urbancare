@@ -113,3 +113,11 @@ Route::middleware(['auth', 'role:petugas'])->prefix('petugas')->name('petugas.')
     Route::post('tugas/{laporan}/selesai', [TugasController::class, 'selesaikan'])->name('tugas.selesai');
 });
 // === Akhir PBI-09 ===
+
+// === PBI-12: Pelacakan Laporan Warga (Rafli) ===
+Route::middleware(['auth', 'role:warga'])->prefix('warga')->name('warga.')->group(function () {
+    Route::get('laporan/{laporan}', [LaporanController::class, 'show'])
+        ->whereNumber('laporan')
+        ->name('laporan.show');
+});
+// === Akhir PBI-12 ===
