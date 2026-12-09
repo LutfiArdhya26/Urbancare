@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\JadwalPenanganan;
+use App\Models\StatusLaporan;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -28,7 +29,12 @@ class StoreJadwalPenangananRequest extends FormRequest
             'id_laporan' => [
                 'required',
                 'integer',
-                Rule::exists('laporan', 'id_laporan')->where('id_petugas', $this->user()?->id_user),
+                Rule::exists('laporan', 'id_laporan')
+                    ->where('id_petugas', $this->user()?->id_user)
+                    ->whereIn('id_status', [
+                        StatusLaporan::DITUGASKAN,
+                        StatusLaporan::DIPROSES,
+                    ]),
             ],
             'tanggal_kunjungan' => ['required', 'date'],
             'waktu_mulai' => ['nullable', 'date_format:H:i'],

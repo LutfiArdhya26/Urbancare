@@ -84,7 +84,7 @@ Menunggu Verifikasi ──(ditolak + alasan)──► Ditolak
 | Asset Bundler | Vite |
 | Database | MySQL (XAMPP) |
 | Testing | PHPUnit, Laravel Dusk |
-| Version Control | Git & GitHub ([LutfiArdhya26/Urbancare](https://github.com/LutfiArdhya26/Urbancare)) |
+| Version Control | Git & GitHub ([URBANCARE-SI4805/Urbancare](https://github.com/URBANCARE-SI4805/Urbancare)) |
 | Manajemen Proyek | Jira Software (board `SCRUM`) |
 
 ---
@@ -100,7 +100,7 @@ Menunggu Verifikasi ──(ditolak + alasan)──► Ditolak
 
 ```bash
 # 1. Clone repository
-git clone https://github.com/LutfiArdhya26/Urbancare.git
+git clone https://github.com/URBANCARE-SI4805/Urbancare.git
 cd Urbancare
 
 # 2. Install dependency

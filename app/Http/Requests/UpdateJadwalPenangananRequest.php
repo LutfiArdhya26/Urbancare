@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\JadwalPenanganan;
+use App\Models\StatusLaporan;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -34,11 +35,25 @@ class UpdateJadwalPenangananRequest extends FormRequest
 
     public function rules(): array
     {
+        $jadwal = $this->route('jadwal');
+        $idLaporanSaatIni = $jadwal instanceof JadwalPenanganan ? (int) $jadwal->id_laporan : null;
+
         return [
             'id_laporan' => [
                 'required',
                 'integer',
-                Rule::exists('laporan', 'id_laporan')->where('id_petugas', $this->user()?->id_user),
+                Rule::exists('laporan', 'id_laporan')
+                    ->where('id_petugas', $this->user()?->id_user)
+                    ->where(function ($query) use ($idLaporanSaatIni) {
+                        $query->whereIn('id_status', [
+                            StatusLaporan::DITUGASKAN,
+                            StatusLaporan::DIPROSES,
+                        ]);
+
+                        if ($idLaporanSaatIni !== null) {
+                            $query->orWhere('id_laporan', $idLaporanSaatIni);
+                        }
+                    }),
             ],
             'tanggal_kunjungan' => ['required', 'date'],
             'waktu_mulai' => ['nullable', 'date_format:H:i'],

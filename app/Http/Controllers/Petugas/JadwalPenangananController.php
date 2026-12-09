@@ -23,7 +23,7 @@ class JadwalPenangananController extends Controller
         $tanggal = trim((string) $request->query('tanggal', ''));
 
         $idTiket = null;
-        if ($cari !== '' && preg_match('/(\d+)$/', $cari, $cocok)) {
+        if ($cari !== '' && preg_match('/^URB-\d{4}-(\d+)$/i', $cari, $cocok)) {
             $idTiket = (int) $cocok[1];
         }
 
