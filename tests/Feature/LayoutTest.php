@@ -18,7 +18,7 @@ class LayoutTest extends TestCase
         $this->actingAs($admin)->get('/admin/dashboard')
             ->assertOk()
             ->assertSee('Selamat datang, Admin Uji')
-            ->assertSee('Ringkasan laporan akan tersedia di Sprint 2.')
+            ->assertSee('Statistik Laporan Warga')
             ->assertSee('Dashboard')
             ->assertSee('Verifikasi Laporan')
             ->assertSee('Kategori Masalah')
