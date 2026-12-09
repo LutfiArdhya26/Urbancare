@@ -13,8 +13,6 @@ use App\Http\Controllers\Api\WilayahController as ApiWilayahController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Petugas\DashboardController as PetugasDashboardController;
-use App\Http\Controllers\Petugas\InspeksiFasilitasController;
-use App\Http\Controllers\Petugas\JadwalPenangananController;
 use App\Http\Controllers\Petugas\TugasController;
 use App\Http\Controllers\Warga\BerandaController;
 use App\Http\Controllers\Warga\LaporanController;
@@ -123,13 +121,3 @@ Route::middleware(['auth', 'role:warga'])->prefix('warga')->name('warga.')->grou
         ->name('laporan.show');
 });
 // === Akhir PBI-12 ===
-
-// === PBI-08 (SCRUM-12) - Farhan ===
-Route::middleware(['auth', 'role:petugas'])->prefix('petugas')->name('petugas.')->group(function () {
-    Route::resource('inspeksi', InspeksiFasilitasController::class)
-        ->parameters(['inspeksi' => 'inspeksi']);
-
-    Route::resource('jadwal', JadwalPenangananController::class)
-        ->parameters(['jadwal' => 'jadwal']);
-});
-// === Akhir PBI-08 ===

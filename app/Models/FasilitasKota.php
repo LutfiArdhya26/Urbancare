@@ -5,7 +5,6 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class FasilitasKota extends Model
 {
@@ -33,10 +32,5 @@ class FasilitasKota extends Model
     public function wilayah(): BelongsTo
     {
         return $this->belongsTo(Wilayah::class, 'id_wilayah', 'id_wilayah');
-    }
-
-    public function inspeksiFasilitas(): HasMany
-    {
-        return $this->hasMany(InspeksiFasilitas::class, 'id_fasilitas', 'id_fasilitas');
     }
 }

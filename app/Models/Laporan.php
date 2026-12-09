@@ -108,11 +108,6 @@ class Laporan extends Model
         return $this->hasMany(ProgresPenanganan::class, 'id_laporan', 'id_laporan');
     }
 
-    public function jadwalPenanganan(): HasMany
-    {
-        return $this->hasMany(JadwalPenanganan::class, 'id_laporan', 'id_laporan');
-    }
-
     public function bisaDiubahWarga(): bool
     {
         return (int) $this->id_status === StatusLaporan::MENUNGGU_VERIFIKASI;
