@@ -7,6 +7,7 @@ use App\Models\Prioritas;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class DashboardPetugasTest extends TestCase
@@ -134,18 +135,20 @@ class DashboardPetugasTest extends TestCase
             'judul' => 'Perbaiki Drainase Jalan Melati',
         ]);
 
-        // Sebelum route petugas.tugas.show ada -> teks biasa
-        $this->actingAs($petugas)
-            ->get(route('petugas.dashboard'))
-            ->assertOk()
-            ->assertSee('Perbaiki Drainase Jalan Melati')
-            ->assertDontSee('/petugas/tugas/'.$laporan->id_laporan, false);
+        if (! Route::has('petugas.tugas.show')) {
+            // Sebelum route petugas.tugas.show ada -> teks biasa
+            $this->actingAs($petugas)
+                ->get(route('petugas.dashboard'))
+                ->assertOk()
+                ->assertSee('Perbaiki Drainase Jalan Melati')
+                ->assertDontSee('/petugas/tugas/'.$laporan->id_laporan, false);
 
-        // Setelah route petugas.tugas.show terdaftar -> menjadi tautan
-        Route::middleware('web')
-            ->get('/petugas/tugas/{laporan}', fn () => 'detail')
-            ->name('petugas.tugas.show');
-        Route::getRoutes()->refreshNameLookups();
+            // Setelah route petugas.tugas.show terdaftar -> menjadi tautan
+            Route::middleware('web')
+                ->get('/petugas/tugas/{laporan}', fn () => 'detail')
+                ->name('petugas.tugas.show');
+            Route::getRoutes()->refreshNameLookups();
+        }
 
         $this->actingAs($petugas)
             ->get(route('petugas.dashboard'))
@@ -155,6 +158,8 @@ class DashboardPetugasTest extends TestCase
 
     public function test_halaman_tetap_ok_tanpa_model_jadwal_penanganan(): void
     {
+        Schema::dropIfExists('jadwal_penanganan');
+
         $petugas = User::factory()->petugas()->create();
 
         $this->actingAs($petugas)
