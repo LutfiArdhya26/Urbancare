@@ -1,70 +1,163 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# UrbanCare — Platform Pelaporan dan Monitoring Fasilitas Kota
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+**Kelompok B-C — SI-48-05**
 
-## Cara Menjalankan
+UrbanCare adalah aplikasi web berbasis **Laravel 12** untuk melaporkan dan memantau kerusakan fasilitas kota, seperti jalan rusak, lampu penerangan mati, trotoar, drainase, dan taman. Platform ini menyatukan pelaporan, verifikasi, penugasan petugas, dan pemantauan progres penanganan dalam satu sistem. Dengan begitu, warga bisa mengikuti perkembangan laporannya dan proyek ini ikut mendukung **SDG 11 (Sustainable Cities and Communities)**.
 
-Setelah `git pull`, jalankan `npm.cmd install` lalu `npm.cmd run build` (atau `npm.cmd run dev` saat mengembangkan).
+UrbanCare memiliki tiga role pengguna:
 
-## About Laravel
+| Role | Peran Utama |
+| :--- | :--- |
+| **Warga** | Membuat dan mengelola laporan kerusakan, memantau status, menerima notifikasi, memberi ulasan, mengirim aspirasi, dan menggunakan chat bantuan. |
+| **Admin** | Mengelola data master, memverifikasi laporan, menugaskan petugas, memantau dashboard, serta mengelola program pemeliharaan dan konten edukasi. |
+| **Petugas** | Melihat tugas, mencatat inspeksi fasilitas, mengatur jadwal penanganan, dan memperbarui progres disertai foto bukti. |
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## 👥 Tim Pengembang (Kelompok B-C)
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+| NIM | Nama Lengkap | Pembagian PBI |
+| :--- | :--- | :--- |
+| 102022400006 | Fie Amrina Salsabila | PBI-04, PBI-06 |
+| 102022400025 | Muhammad Rafli Al Faruqi | PBI-02, PBI-07, PBI-12 |
+| 102022400069 | Siti Fadhilah Nur Nisrina | PBI-01, PBI-10 |
+| 102022400272 | Lutfi Ardhya Tri Kusumawardhani | PBI-03, PBI-09 |
+| 102022430002 | Farhan Zulfadhli | PBI-05, PBI-08, PBI-13 |
 
-## Learning Laravel
+> PBI-11, PBI-14, dan PBI-15 belum dicantumkan karena penanggung jawabnya belum ditetapkan di dokumen proyek.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### Daftar PBI
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+| PBI | Jira | Fitur |
+| :--- | :--- | :--- |
+| PBI-01 | SCRUM-5 | Autentikasi (registrasi, login/logout), middleware role, beranda Warga |
+| PBI-02 | SCRUM-6 | Master wilayah (kecamatan & kelurahan) dan kategori masalah |
+| PBI-03 | SCRUM-7 | Master prioritas dan fasilitas kota |
+| PBI-04 | SCRUM-10 | Buat & kelola laporan Warga |
+| PBI-05 | SCRUM-16 | Unit penanganan dan inventaris material |
+| PBI-06 | SCRUM-9 | Verifikasi laporan oleh Admin (terima/tolak) |
+| PBI-07 | SCRUM-11 | Penugasan petugas dan dashboard Petugas |
+| PBI-08 | SCRUM-12 | Inspeksi fasilitas kota dan jadwal penanganan |
+| PBI-09 | SCRUM-13 | Progres penanganan dan unggah foto bukti |
+| PBI-10 | SCRUM-14 | Program pemeliharaan dan dashboard Admin |
+| PBI-11 | — | Ulasan dan aspirasi Warga |
+| PBI-12 | SCRUM-17 | Pelacakan status laporan |
+| PBI-13 | SCRUM-18 | Notifikasi otomatis perubahan status & penugasan |
+| PBI-14 | — | Riwayat aktivitas laporan |
+| PBI-15 | — | Chat bantuan dan konten edukasi |
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+---
 
-## Laravel Sponsors
+## ✨ Fitur Utama
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+- **Autentikasi & hak akses**: registrasi, login/logout, dan middleware untuk role Warga, Admin, dan Petugas.
+- **Manajemen data master**: kecamatan, kelurahan, kategori masalah, prioritas, fasilitas kota, unit penanganan, dan inventaris material (dengan pencarian dan filter stok).
+- **Pelaporan kerusakan**: Warga membuat laporan berisi judul, kategori, deskripsi, lokasi, dan foto.
+- **Verifikasi laporan**: Admin menerima laporan dengan memilih kategori dan prioritas, atau menolaknya dengan alasan.
+- **Penugasan & dashboard Petugas**: Admin menunjuk petugas, lalu Petugas melihat daftar tugas aktif.
+- **Inspeksi & jadwal penanganan**: Petugas mencatat hasil inspeksi fasilitas dan mengatur jadwal perbaikan.
+- **Progres & bukti penanganan**: status diperbarui ke *Diproses*, lalu ke *Selesai* dengan foto bukti wajib.
+- **Dashboard Admin & program pemeliharaan**: rekap laporan per status, kategori, dan prioritas.
+- **Ulasan & aspirasi**: Warga mengulas laporan yang sudah selesai dan mengirim saran.
+- **Pelacakan status**: detail progres, foto hasil penanganan, dan alasan penolakan.
+- **Notifikasi otomatis**: badge belum dibaca serta tombol tandai dibaca (satu per satu atau semua).
+- **Riwayat aktivitas**: log perubahan status laporan secara kronologis.
+- **Chat bantuan & konten edukasi**: komunikasi Warga–Admin dan artikel edukasi kota.
 
-### Premium Partners
+### Alur Status Laporan
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+```text
+Menunggu Verifikasi ──(ditolak + alasan)──► Ditolak
+        │ (diterima + kategori & prioritas)
+        ▼
+  Diverifikasi ──► Ditugaskan ──► Diproses ──► Selesai (wajib foto bukti)
+```
 
-## Contributing
+---
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## 🛠️ Teknologi
 
-## Code of Conduct
+| Kategori | Teknologi |
+| :--- | :--- |
+| Backend | Laravel 12, PHP 8.2+ (MVC, Eloquent ORM) |
+| Frontend | Blade, Tailwind CSS |
+| Asset Bundler | Vite |
+| Database | MySQL (XAMPP) |
+| Testing | PHPUnit, Laravel Dusk |
+| Version Control | Git & GitHub ([URBANCARE-SI4805/Urbancare](https://github.com/URBANCARE-SI4805/Urbancare)) |
+| Manajemen Proyek | Jira Software (board `SCRUM`) |
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+---
 
-## Security Vulnerabilities
+## 🚀 Instalasi & Menjalankan Lokal
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### Prasyarat
+- PHP 8.2+ dan Composer
+- Node.js dan npm
+- MySQL (misalnya melalui XAMPP)
 
-## License
+### Langkah Instalasi
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+# 1. Clone repository
+git clone https://github.com/URBANCARE-SI4805/Urbancare.git
+cd Urbancare
+
+# 2. Install dependency
+composer install
+npm install
+
+# 3. Siapkan environment
+cp .env.example .env
+php artisan key:generate
+```
+
+Atur koneksi database di file `.env`:
+
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=urbancare
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+```bash
+# 4. Migrasi dan isi data awal
+php artisan migrate --seed
+
+# 5. Hubungkan folder storage untuk foto laporan
+php artisan storage:link
+
+# 6. Jalankan aplikasi (di dua terminal terpisah)
+php artisan serve
+npm run dev
+```
+
+Aplikasi bisa dibuka di **http://127.0.0.1:8000**. Untuk build aset produksi, jalankan `npm run build`.
+
+---
+
+## 🧪 Menjalankan Test
+
+```bash
+# Jalankan semua test PHPUnit
+php artisan test
+
+# Jalankan satu class test tertentu
+php artisan test --filter=InspeksiFasilitasTest
+
+# Bersihkan cache bila diperlukan
+php artisan optimize:clear
+```
+
+---
+
+## 🤝 Alur Kontribusi
+
+1. Kerjakan di branch pribadi, jangan commit langsung ke `main`.
+2. Setiap commit dan Pull Request wajib menyertakan Jira Issue Key, misalnya `SCRUM-12 Menambahkan ...`.
+3. Pull Request harus di-review oleh 1–2 anggota tim sebelum di-merge.
+4. Jangan pernah meng-commit file `.env`.
+5. **Git Freeze: 20 Desember 2026.**
