@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\JadwalPenanganan;
 use App\Models\Laporan;
+use App\Models\StatusLaporan;
 use App\Models\User;
 use Database\Seeders\JadwalPenangananSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -328,6 +329,111 @@ class JadwalPenangananTest extends TestCase
             $this->actingAs($penggunaNonPetugas)->put(route('petugas.jadwal.update', $jadwal), $payload)->assertForbidden();
             $this->actingAs($penggunaNonPetugas)->delete(route('petugas.jadwal.destroy', $jadwal))->assertForbidden();
         }
+    }
+
+    public function test_validasi_hanya_menerima_laporan_milik_petugas_berstatus_ditugaskan_atau_diproses(): void
+    {
+        $petugas = $this->petugas();
+
+        $laporanDitugaskan = Laporan::factory()->ditugaskan()->create(['id_petugas' => $petugas->id_user]);
+        $laporanDiproses = Laporan::factory()->diproses()->create(['id_petugas' => $petugas->id_user]);
+        $laporanDiverifikasi = Laporan::factory()->diverifikasi()->create(['id_petugas' => $petugas->id_user]);
+        $laporanSelesai = Laporan::factory()->selesai()->create(['id_petugas' => $petugas->id_user]);
+
+        $payloadDasar = [
+            'tanggal_kunjungan' => now()->addDay()->toDateString(),
+            'rencana_tindakan' => 'Pemeriksaan dan perbaikan komponen fasilitas.',
+            'status' => JadwalPenanganan::STATUS_TERJADWAL,
+        ];
+
+        // Store menolak laporan milik petugas sendiri yang berstatus selain Ditugaskan/Diproses.
+        foreach ([$laporanDiverifikasi, $laporanSelesai] as $laporanTidakAktif) {
+            $this->actingAs($petugas)
+                ->post(route('petugas.jadwal.store'), array_merge($payloadDasar, [
+                    'id_laporan' => $laporanTidakAktif->id_laporan,
+                ]))
+                ->assertSessionHasErrors([
+                    'id_laporan' => 'Laporan yang dipilih tidak valid atau bukan penugasan Anda.',
+                ]);
+        }
+
+        $jadwal = JadwalPenanganan::factory()->create([
+            'id_petugas' => $petugas->id_user,
+            'id_laporan' => $laporanDitugaskan->id_laporan,
+        ]);
+
+        // Update menolak penggantian id_laporan ke laporan lain yang berstatus selain Ditugaskan/Diproses.
+        foreach ([$laporanDiverifikasi, $laporanSelesai] as $laporanTidakAktif) {
+            $this->actingAs($petugas)
+                ->put(route('petugas.jadwal.update', $jadwal), array_merge($payloadDasar, [
+                    'id_laporan' => $laporanTidakAktif->id_laporan,
+                ]))
+                ->assertSessionHasErrors([
+                    'id_laporan' => 'Laporan yang dipilih tidak valid atau bukan penugasan Anda.',
+                ]);
+        }
+
+        // Update ke laporan lain milik petugas yang berstatus Diproses diterima.
+        $this->actingAs($petugas)
+            ->put(route('petugas.jadwal.update', $jadwal), array_merge($payloadDasar, [
+                'id_laporan' => $laporanDiproses->id_laporan,
+            ]))
+            ->assertRedirect(route('petugas.jadwal.index'))
+            ->assertSessionHasNoErrors();
+
+        // Jika laporan yang sudah terikat pada jadwal berubah menjadi Selesai, jadwal tetap bisa diperbarui statusnya.
+        $laporanDiproses->update(['id_status' => StatusLaporan::SELESAI]);
+
+        $this->actingAs($petugas)
+            ->put(route('petugas.jadwal.update', $jadwal->fresh()), array_merge($payloadDasar, [
+                'id_laporan' => $laporanDiproses->id_laporan,
+                'status' => JadwalPenanganan::STATUS_SELESAI,
+            ]))
+            ->assertRedirect(route('petugas.jadwal.index'))
+            ->assertSessionHasNoErrors();
+    }
+
+    public function test_pencarian_alamat_berakhiran_angka_tidak_salah_mendeteksi_id_laporan(): void
+    {
+        $petugas = $this->petugas();
+
+        $laporanPertama = Laporan::factory()->ditugaskan()->create([
+            'id_petugas' => $petugas->id_user,
+            'judul' => 'Perbaikan Taman Merdeka',
+            'alamat_lokasi' => 'Jl. Merdeka Raya',
+        ]);
+
+        $laporanKedua = Laporan::factory()->ditugaskan()->create([
+            'id_petugas' => $petugas->id_user,
+            'judul' => 'Perbaikan Drainase Siliwangi',
+            'alamat_lokasi' => 'Jl. Siliwangi No. '.$laporanPertama->id_laporan,
+        ]);
+
+        JadwalPenanganan::factory()->create([
+            'id_petugas' => $petugas->id_user,
+            'id_laporan' => $laporanPertama->id_laporan,
+            'rencana_tindakan' => 'Pemangkasan dahan pohon taman kota.',
+        ]);
+
+        JadwalPenanganan::factory()->create([
+            'id_petugas' => $petugas->id_user,
+            'id_laporan' => $laporanKedua->id_laporan,
+            'rencana_tindakan' => 'Pembersihan endapan lumpur drainase.',
+        ]);
+
+        // Kata kunci alamat berakhiran angka tidak boleh menarik laporan pertama berdasarkan id_laporan.
+        $this->actingAs($petugas)
+            ->get(route('petugas.jadwal.index', ['cari' => 'Jl. Siliwangi No. '.$laporanPertama->id_laporan]))
+            ->assertOk()
+            ->assertSee('Perbaikan Drainase Siliwangi')
+            ->assertDontSee('Perbaikan Taman Merdeka');
+
+        // Pencarian dengan format nomor tiket resmi URB-YYYY-NNNN tetap akurat menemukan laporan pertama.
+        $this->actingAs($petugas)
+            ->get(route('petugas.jadwal.index', ['cari' => $laporanPertama->nomor_tiket]))
+            ->assertOk()
+            ->assertSee('Perbaikan Taman Merdeka')
+            ->assertDontSee('Perbaikan Drainase Siliwangi');
     }
 
     public function test_seeder_jadwal_penanganan_menghasilkan_data_valid_dan_aman_diulang(): void
