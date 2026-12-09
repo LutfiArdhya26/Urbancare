@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\InventarisMaterialController;
 use App\Http\Controllers\Admin\KategoriController;
 use App\Http\Controllers\Admin\PenugasanController;
 use App\Http\Controllers\Admin\PrioritasController;
+use App\Http\Controllers\Admin\ProgramPemeliharaanController;
 use App\Http\Controllers\Admin\UnitPenangananController;
 use App\Http\Controllers\Admin\VerifikasiController;
 use App\Http\Controllers\Admin\WilayahController;
@@ -133,3 +134,11 @@ Route::middleware(['auth', 'role:petugas'])->prefix('petugas')->name('petugas.')
         ->parameters(['jadwal' => 'jadwal']);
 });
 // === Akhir PBI-08 ===
+
+// === PBI-10: Program Pemeliharaan Kota & Dashboard Admin (Nisrian) ===
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::resource('program', ProgramPemeliharaanController::class)
+        ->parameters(['program' => 'program'])
+        ->whereNumber('program');
+});
+// === Akhir PBI-10 ===
