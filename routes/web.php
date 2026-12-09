@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AspirasiSaranController as AdminAspirasiSaranController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\FasilitasKotaController;
 use App\Http\Controllers\Admin\InventarisMaterialController;
@@ -18,6 +19,7 @@ use App\Http\Controllers\Petugas\DashboardController as PetugasDashboardControll
 use App\Http\Controllers\Petugas\InspeksiFasilitasController;
 use App\Http\Controllers\Petugas\JadwalPenangananController;
 use App\Http\Controllers\Petugas\TugasController;
+use App\Http\Controllers\Warga\AspirasiSaranController as WargaAspirasiSaranController;
 use App\Http\Controllers\Warga\BerandaController;
 use App\Http\Controllers\Warga\LaporanController;
 use App\Http\Controllers\Warga\UlasanPenangananController as WargaUlasanPenangananController;
@@ -154,6 +156,13 @@ Route::middleware(['auth', 'role:warga'])->prefix('warga')->name('warga.')->grou
     Route::post('laporan/{laporan}/ulasan', [WargaUlasanPenangananController::class, 'store'])
         ->whereNumber('laporan')
         ->name('ulasan.store');
+
+    Route::get('aspirasi', [WargaAspirasiSaranController::class, 'index'])->name('aspirasi.index');
+    Route::get('aspirasi/buat', [WargaAspirasiSaranController::class, 'create'])->name('aspirasi.create');
+    Route::post('aspirasi', [WargaAspirasiSaranController::class, 'store'])->name('aspirasi.store');
+    Route::get('aspirasi/{aspirasi}', [WargaAspirasiSaranController::class, 'show'])
+        ->whereNumber('aspirasi')
+        ->name('aspirasi.show');
 });
 
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
@@ -161,5 +170,16 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('ulasan/{ulasan}', [AdminUlasanPenangananController::class, 'show'])
         ->whereNumber('ulasan')
         ->name('ulasan.show');
+
+    Route::get('aspirasi', [AdminAspirasiSaranController::class, 'index'])->name('aspirasi.index');
+    Route::get('aspirasi/{aspirasi}', [AdminAspirasiSaranController::class, 'show'])
+        ->whereNumber('aspirasi')
+        ->name('aspirasi.show');
+    Route::put('aspirasi/{aspirasi}', [AdminAspirasiSaranController::class, 'update'])
+        ->whereNumber('aspirasi')
+        ->name('aspirasi.update');
+    Route::delete('aspirasi/{aspirasi}', [AdminAspirasiSaranController::class, 'destroy'])
+        ->whereNumber('aspirasi')
+        ->name('aspirasi.destroy');
 });
 // === Akhir PBI-11 ===
