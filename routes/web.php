@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\KategoriController;
 use App\Http\Controllers\Admin\PenugasanController;
 use App\Http\Controllers\Admin\PrioritasController;
 use App\Http\Controllers\Admin\ProgramPemeliharaanController;
+use App\Http\Controllers\Admin\UlasanPenangananController as AdminUlasanPenangananController;
 use App\Http\Controllers\Admin\UnitPenangananController;
 use App\Http\Controllers\Admin\VerifikasiController;
 use App\Http\Controllers\Admin\WilayahController;
@@ -19,6 +20,7 @@ use App\Http\Controllers\Petugas\JadwalPenangananController;
 use App\Http\Controllers\Petugas\TugasController;
 use App\Http\Controllers\Warga\BerandaController;
 use App\Http\Controllers\Warga\LaporanController;
+use App\Http\Controllers\Warga\UlasanPenangananController as WargaUlasanPenangananController;
 use Illuminate\Support\Facades\Route;
 
 // === PBI-01: Autentikasi & Beranda (Siti) ===
@@ -142,3 +144,22 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         ->whereNumber('program');
 });
 // === Akhir PBI-10 ===
+
+// === PBI-11: Ulasan Penanganan serta Aspirasi dan Saran (Fie) ===
+Route::middleware(['auth', 'role:warga'])->prefix('warga')->name('warga.')->group(function () {
+    Route::get('ulasan', [WargaUlasanPenangananController::class, 'index'])->name('ulasan.index');
+    Route::get('laporan/{laporan}/ulasan/buat', [WargaUlasanPenangananController::class, 'create'])
+        ->whereNumber('laporan')
+        ->name('ulasan.create');
+    Route::post('laporan/{laporan}/ulasan', [WargaUlasanPenangananController::class, 'store'])
+        ->whereNumber('laporan')
+        ->name('ulasan.store');
+});
+
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('ulasan', [AdminUlasanPenangananController::class, 'index'])->name('ulasan.index');
+    Route::get('ulasan/{ulasan}', [AdminUlasanPenangananController::class, 'show'])
+        ->whereNumber('ulasan')
+        ->name('ulasan.show');
+});
+// === Akhir PBI-11 ===

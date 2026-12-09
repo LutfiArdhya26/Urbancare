@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Laporan extends Model
 {
@@ -106,6 +107,11 @@ class Laporan extends Model
     public function progresPenanganan(): HasMany
     {
         return $this->hasMany(ProgresPenanganan::class, 'id_laporan', 'id_laporan');
+    }
+
+    public function ulasan(): HasOne
+    {
+        return $this->hasOne(UlasanPenanganan::class, 'id_laporan', 'id_laporan');
     }
 
     public function jadwalPenanganan(): HasMany
