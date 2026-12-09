@@ -94,7 +94,7 @@ class ProgramPemeliharaanController extends Controller
         return [
             'program' => $program,
             'daftarStatus' => ProgramPemeliharaan::DAFTAR_STATUS,
-            'daftarWilayah' => Wilayah::kelurahan()->with('induk')->orderBy('nama_wilayah')->get(),
+            'daftarWilayah' => Wilayah::query()->kelurahan()->with('induk')->orderBy('nama_wilayah')->get(),
             'daftarFasilitas' => FasilitasKota::orderBy('nama_fasilitas')->get(['id_fasilitas', 'id_wilayah', 'nama_fasilitas']),
             'daftarUnit' => UnitPenanganan::orderBy('nama_unit')->get(),
         ];
