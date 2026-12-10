@@ -143,6 +143,110 @@ class UlasanDanAspirasiTest extends TestCase
 
     // ---- Ulasan Penanganan (Admin) ----
 
+    public function test_warga_dapat_mengubah_ulasan_miliknya(): void
+    {
+        $warga = User::factory()->warga()->create();
+        $laporan = Laporan::factory()->selesai()->create(['id_pelapor' => $warga->id_user]);
+        $ulasan = UlasanPenanganan::factory()->create([
+            'id_laporan' => $laporan->id_laporan,
+            'id_warga' => $warga->id_user,
+            'rating' => 2,
+            'komentar' => 'Penanganan masih kurang rapi.',
+        ]);
+
+        // Tombol ubah & hapus tampil di riwayat
+        $this->actingAs($warga)
+            ->get(route('warga.ulasan.index'))
+            ->assertOk()
+            ->assertSee(route('warga.ulasan.edit', $ulasan), false)
+            ->assertSee(route('warga.ulasan.destroy', $ulasan), false);
+
+        // Form ubah terisi data lama
+        $this->actingAs($warga)
+            ->get(route('warga.ulasan.edit', $ulasan))
+            ->assertOk()
+            ->assertSee('Ubah Ulasan Penanganan')
+            ->assertSee($laporan->nomor_tiket)
+            ->assertSee('Penanganan masih kurang rapi.');
+
+        // Validasi gagal tidak mengubah data
+        $this->actingAs($warga)
+            ->from(route('warga.ulasan.edit', $ulasan))
+            ->put(route('warga.ulasan.update', $ulasan), ['rating' => 0, 'komentar' => ''])
+            ->assertRedirect(route('warga.ulasan.edit', $ulasan))
+            ->assertSessionHasErrors(['rating', 'komentar']);
+
+        $this->assertDatabaseHas('ulasan_penanganan', ['id_ulasan' => $ulasan->id_ulasan, 'rating' => 2]);
+
+        // Simpan perubahan valid
+        $this->actingAs($warga)
+            ->put(route('warga.ulasan.update', $ulasan), [
+                'rating' => 4,
+                'komentar' => 'Setelah dicek ulang, hasilnya sudah baik.',
+            ])
+            ->assertRedirect(route('warga.ulasan.index'))
+            ->assertSessionHas('sukses');
+
+        $this->assertDatabaseHas('ulasan_penanganan', [
+            'id_ulasan' => $ulasan->id_ulasan,
+            'rating' => 4,
+            'komentar' => 'Setelah dicek ulang, hasilnya sudah baik.',
+        ]);
+    }
+
+    public function test_warga_dapat_menghapus_ulasan_miliknya_dan_laporan_kembali_siap_diulas(): void
+    {
+        $warga = User::factory()->warga()->create();
+        $laporan = Laporan::factory()->selesai()->create(['id_pelapor' => $warga->id_user]);
+        $ulasan = UlasanPenanganan::factory()->create([
+            'id_laporan' => $laporan->id_laporan,
+            'id_warga' => $warga->id_user,
+        ]);
+
+        $this->actingAs($warga)
+            ->delete(route('warga.ulasan.destroy', $ulasan))
+            ->assertRedirect(route('warga.ulasan.index'))
+            ->assertSessionHas('sukses');
+
+        $this->assertDatabaseMissing('ulasan_penanganan', ['id_ulasan' => $ulasan->id_ulasan]);
+
+        // Laporan bisa diulas lagi
+        $this->actingAs($warga)
+            ->get(route('warga.ulasan.index'))
+            ->assertOk()
+            ->assertSee(route('warga.ulasan.create', $laporan), false);
+    }
+
+    public function test_warga_tidak_dapat_mengubah_atau_menghapus_ulasan_milik_warga_lain(): void
+    {
+        $pemilik = User::factory()->warga()->create();
+        $wargaLain = User::factory()->warga()->create();
+        $laporan = Laporan::factory()->selesai()->create(['id_pelapor' => $pemilik->id_user]);
+        $ulasan = UlasanPenanganan::factory()->create([
+            'id_laporan' => $laporan->id_laporan,
+            'id_warga' => $pemilik->id_user,
+            'rating' => 3,
+        ]);
+
+        $this->actingAs($wargaLain)->get(route('warga.ulasan.edit', $ulasan))->assertForbidden();
+        $this->actingAs($wargaLain)
+            ->put(route('warga.ulasan.update', $ulasan), ['rating' => 1, 'komentar' => 'Diubah orang lain.'])
+            ->assertForbidden();
+        $this->actingAs($wargaLain)->delete(route('warga.ulasan.destroy', $ulasan))->assertForbidden();
+
+        $this->assertDatabaseHas('ulasan_penanganan', ['id_ulasan' => $ulasan->id_ulasan, 'rating' => 3]);
+
+        // Admin & petugas juga tidak boleh lewat route warga
+        foreach ([User::factory()->admin()->create(), User::factory()->petugas()->create()] as $bukanWarga) {
+            $this->actingAs($bukanWarga)->get(route('warga.ulasan.edit', $ulasan))->assertForbidden();
+            $this->actingAs($bukanWarga)->delete(route('warga.ulasan.destroy', $ulasan))->assertForbidden();
+        }
+
+        // Tamu diarahkan ke login
+        auth()->logout();
+        $this->get(route('warga.ulasan.edit', $ulasan))->assertRedirect(route('login'));
+    }
+
     public function test_admin_dapat_melihat_daftar_pencarian_filter_rating_paginasi_dan_detail_ulasan(): void
     {
         $admin = User::factory()->admin()->create();
