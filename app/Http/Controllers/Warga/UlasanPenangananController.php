@@ -22,7 +22,8 @@ class UlasanPenangananController extends Controller
             ->with(['kategori', 'wilayah', 'unit'])
             ->orderByDesc('updated_at')
             ->orderByDesc('id_laporan')
-            ->get();
+            ->paginate(6, ['*'], 'halaman_laporan')
+            ->withQueryString();
 
         $daftarUlasan = UlasanPenanganan::query()
             ->where('id_warga', $warga->id_user)

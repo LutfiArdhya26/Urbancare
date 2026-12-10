@@ -19,7 +19,7 @@
     <section class="mb-8">
         <div class="mb-3 flex items-center justify-between">
             <h2 class="text-lg font-semibold text-gray-900">Laporan Selesai Siap Diulas</h2>
-            <span class="text-xs text-gray-500">{{ $laporanSiapDiulas->count() }} laporan</span>
+            <span class="text-xs text-gray-500">{{ $laporanSiapDiulas->total() }} laporan</span>
         </div>
 
         @if ($laporanSiapDiulas->isEmpty())
@@ -61,6 +61,8 @@
                     </div>
                 @endforeach
             </div>
+
+            <div class="mt-4">{{ $laporanSiapDiulas->links() }}</div>
         @endif
     </section>
 

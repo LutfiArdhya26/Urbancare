@@ -88,6 +88,15 @@ class UlasanDanAspirasiTest extends TestCase
             ->assertSessionHas('gagal');
 
         $this->assertDatabaseCount('ulasan_penanganan', 1);
+
+        // Paginasi laporan selesai yang belum diulas (> 6 item) memakai parameter halaman_laporan
+        Laporan::factory()->selesai()->count(7)->create([
+            'id_pelapor' => $warga->id_user,
+        ]);
+
+        $responsePaginasi = $this->actingAs($warga)->get(route('warga.ulasan.index'));
+        $responsePaginasi->assertOk();
+        $this->assertStringContainsString('halaman_laporan=2', $responsePaginasi->getContent());
     }
 
     public function test_warga_ditolak_mengulas_laporan_belum_selesai_atau_milik_warga_lain(): void
@@ -227,14 +236,20 @@ class UlasanDanAspirasiTest extends TestCase
             ->assertSee('Kirim Aspirasi &amp; Saran', false)
             ->assertSee('Kelurahan Lebak Gede');
 
-        // Validasi gagal
+        // Validasi gagal (termasuk wilayah berupa kecamatan, bukan kelurahan)
+        $kecamatan = Wilayah::factory()->create([
+            'tingkat' => Wilayah::TINGKAT_KECAMATAN,
+            'id_induk' => null,
+        ]);
+
         $this->actingAs($warga)
             ->post(route('warga.aspirasi.store'), [
                 'judul' => '',
                 'jenis' => 'JenisNgawur',
+                'id_wilayah' => $kecamatan->id_wilayah,
                 'isi' => 'Singkat',
             ])
-            ->assertSessionHasErrors(['judul', 'jenis', 'isi']);
+            ->assertSessionHasErrors(['judul', 'jenis', 'id_wilayah', 'isi']);
 
         $this->assertDatabaseCount('aspirasi_saran', 0);
 
