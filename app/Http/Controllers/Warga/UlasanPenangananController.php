@@ -69,6 +69,47 @@ class UlasanPenangananController extends Controller
             ->with('sukses', 'Terima kasih, ulasan untuk laporan '.$laporan->nomor_tiket.' berhasil disimpan.');
     }
 
+    public function edit(Request $request, UlasanPenanganan $ulasan)
+    {
+        $this->pastikanMilikWarga($request, $ulasan);
+
+        $ulasan->load(['laporan.kategori', 'laporan.wilayah.induk', 'laporan.unit', 'laporan.petugas']);
+
+        return view('warga.ulasan.edit', [
+            'ulasan' => $ulasan,
+            'laporan' => $ulasan->laporan,
+        ]);
+    }
+
+    public function update(StoreUlasanPenangananRequest $request, UlasanPenanganan $ulasan)
+    {
+        $this->pastikanMilikWarga($request, $ulasan);
+
+        $ulasan->update([
+            'rating' => (int) $request->validated('rating'),
+            'komentar' => $request->validated('komentar'),
+        ]);
+
+        return redirect()->route('warga.ulasan.index')
+            ->with('sukses', 'Ulasan untuk laporan '.$ulasan->laporan?->nomor_tiket.' berhasil diperbarui.');
+    }
+
+    public function destroy(Request $request, UlasanPenanganan $ulasan)
+    {
+        $this->pastikanMilikWarga($request, $ulasan);
+
+        $nomorTiket = $ulasan->laporan?->nomor_tiket;
+        $ulasan->delete();
+
+        return redirect()->route('warga.ulasan.index')
+            ->with('sukses', 'Ulasan untuk laporan '.$nomorTiket.' berhasil dihapus.');
+    }
+
+    private function pastikanMilikWarga(Request $request, UlasanPenanganan $ulasan): void
+    {
+        abort_unless((int) $ulasan->id_warga === (int) $request->user()->id_user, 403);
+    }
+
     private function validasiBisaDiulas(Request $request, Laporan $laporan)
     {
         abort_unless((int) $laporan->id_pelapor === (int) $request->user()->id_user, 403);

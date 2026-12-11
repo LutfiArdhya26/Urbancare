@@ -108,6 +108,16 @@
                         </div>
 
                         <p class="mt-3 whitespace-pre-line text-gray-800">{{ $ulasan->komentar }}</p>
+
+                        <div class="mt-4 flex items-center gap-3 border-t border-gray-100 pt-3 text-xs">
+                            <a href="{{ route('warga.ulasan.edit', $ulasan) }}" class="font-medium text-gray-700 hover:underline">Ubah</a>
+                            <form method="POST" action="{{ route('warga.ulasan.destroy', $ulasan) }}"
+                                  onsubmit="return confirm('Hapus ulasan untuk laporan {{ $ulasan->laporan?->nomor_tiket }}?')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="font-medium text-red-600 hover:underline">Hapus</button>
+                            </form>
+                        </div>
                     </article>
                 @endforeach
             </div>

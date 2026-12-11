@@ -156,6 +156,15 @@ Route::middleware(['auth', 'role:warga'])->prefix('warga')->name('warga.')->grou
     Route::post('laporan/{laporan}/ulasan', [WargaUlasanPenangananController::class, 'store'])
         ->whereNumber('laporan')
         ->name('ulasan.store');
+    Route::get('ulasan/{ulasan}/ubah', [WargaUlasanPenangananController::class, 'edit'])
+        ->whereNumber('ulasan')
+        ->name('ulasan.edit');
+    Route::put('ulasan/{ulasan}', [WargaUlasanPenangananController::class, 'update'])
+        ->whereNumber('ulasan')
+        ->name('ulasan.update');
+    Route::delete('ulasan/{ulasan}', [WargaUlasanPenangananController::class, 'destroy'])
+        ->whereNumber('ulasan')
+        ->name('ulasan.destroy');
 
     Route::get('aspirasi', [WargaAspirasiSaranController::class, 'index'])->name('aspirasi.index');
     Route::get('aspirasi/buat', [WargaAspirasiSaranController::class, 'create'])->name('aspirasi.create');
